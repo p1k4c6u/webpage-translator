@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f0f0f0;
+    }
+    .icon-container {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      background: white;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .instructions {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="instructions">
+    <h1>🎨 Extension Icon Generator</h1>
+    <p>This tool generates the required icon files for your extension.</p>
+    <p><strong>Instructions:</strong></p>
+    <ol>
+      <li>Click "Generate Icons" below</li>
+      <li>Right-click each icon and "Save image as..."</li>
+      <li>Save them as: icon16.png, icon48.png, icon128.png</li>
+      <li>Place them in the <code>icons/</code> folder</li>
+    </ol>
+  </div>
+
+  <button onclick="generateIcons()">Generate Icons</button>
+
+  <div class="icon-container" id="iconContainer"></div>
+
+  <script>
+    function generateIcons() {
+      const sizes = [16, 48, 128];
+      const container = document.getElementById('iconContainer');
+      container.innerHTML = '';
+
+      sizes.forEach(size => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, '#667eea');
+        gradient.addColorStop(1, '#764ba2');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+
+        // Draw globe icon
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = size / 16;
+
+        // Circle (globe)
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size * 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Vertical line (longitude)
+        ctx.beginPath();
+        ctx.moveTo(size / 2, size * 0.15);
+        ctx.lineTo(size / 2, size * 0.85);
+        ctx.stroke();
+
+        // Horizontal line (equator)
+        ctx.beginPath();
+        ctx.moveTo(size * 0.15, size / 2);
+        ctx.lineTo(size * 0.85, size / 2);
+        ctx.stroke();
+
+        // Curved lines (continents suggestion)
+        ctx.beginPath();
+        ctx.ellipse(size / 2, size / 2, size * 0.35, size * 0.18, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Add "T" letter for Translate
+        ctx.fillStyle = 'white';
+        ctx.font = `bold ${size * 0.4}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('T', size / 2, size / 2);
+
+        // Add label and download button
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = `
+          <div style="text-align: center;">
+            <div><strong>icon${size}.png</strong></div>
+            <div>${canvas}</div>
+            <button onclick="downloadIcon(this, ${size})">Download</button>
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+    }
+
+    function downloadIcon(button, size) {
+      const canvas = button.parentElement.querySelector('canvas');
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Auto-generate on load
+    window.onload = generateIcons;
+  </script>
+</body>
+</html>
